@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stage 11 ESL – EOY Revision Practice</title>
+<style>
+  :root {
+    --navy:   #1C3557;
+    --orange: #F4B083;
+    --gold:   #D4A017;
+    --teal:   #2A9D8F;
+    --coral:  #C95B3B;
+    --green:  #3DAF77;
+    --steel:  #5C7A9B;
+    --dark:   #1A1A2E;
+    --mid:    #5C6880;
+    --cream:  #FDF6EC;
+    --white:  #FFFFFF;
+    --light:  #F5F7FA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background: #EDF2F7;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  .topbar h1 { font-size: 1.1rem; color: var(--orange); font-weight: 700; }
+  .topbar .sub { font-size: 0.8rem; color: #B0C4D8; }
+  .score-bar { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 6px 14px; font-size: 0.9rem; }
+  .score-bar span { color: var(--orange); font-weight: 700; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ── PERIOD TABS ── */
+  .period-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;
+  }
+  .period-tab {
+    padding: 8px 18px; border-radius: 20px; border: none; cursor: pointer;
+    font-size: 0.85rem; font-weight: 700; transition: all 0.2s;
+    color: white; opacity: 0.7;
+  }
+  .period-tab.active, .period-tab:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .period-tab[data-p="119"] { background: var(--orange); color: var(--dark); }
+  .period-tab[data-p="120"] { background: var(--gold); color: var(--dark); }
+  .period-tab[data-p="121"] { background: var(--green); }
+  .period-tab[data-p="122"] { background: var(--teal); }
+  .period-tab[data-p="123"] { background: var(--coral); }
+  .period-tab[data-p="124"] { background: var(--steel); }
+
+  /* ── PANEL ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── ACTIVITY CARD ── */
+  .activity-card {
+    background: white; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 24px; overflow: hidden;
+  }
+  .activity-header {
+    padding: 14px 20px; display: flex; align-items: center; gap: 12px;
+    color: white; font-weight: 700; font-size: 1rem;
+  }
+  .activity-header .emoji { font-size: 1.3rem; }
+  .activity-header .timing { margin-left: auto; font-size: 0.8rem; opacity: 0.85; font-weight: normal; }
+  .activity-body { padding: 20px; }
+
+  /* ── INSTRUCTION BOX ── */
+  .instr {
+    background: #FFF8EC; border-left: 4px solid var(--orange);
+    padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px;
+    font-size: 0.9rem; line-height: 1.6;
+  }
+
+  /* ── QUIZ QUESTION ── */
+  .quiz-q { margin-bottom: 20px; }
+  .quiz-q .q-text {
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 10px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .q-num {
+    background: var(--navy); color: white; width: 26px; height: 26px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0; margin-top: 1px;
+  }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 36px; }
+  .opt {
+    padding: 8px 16px; border: 2px solid #DDD; border-radius: 8px;
+    cursor: pointer; font-size: 0.88rem; background: white; transition: all 0.15s;
+  }
+  .opt:hover { border-color: var(--navy); background: #F0F4F8; }
+  .opt.correct { background: #D4EDDA; border-color: #28A745; color: #155724; }
+  .opt.wrong   { background: #F8D7DA; border-color: #DC3545; color: #721C24; }
+  .opt.disabled { cursor: default; }
+  .feedback {
+    margin-left: 36px; padding: 8px 12px; border-radius: 6px;
+    font-size: 0.85rem; margin-top: 8px; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: #D4EDDA; color: #155724; }
+  .feedback.bad { background: #F8D7DA; color: #721C24; }
+
+  /* ── TEXT INPUT QUIZ ── */
+  .text-input-q { margin-bottom: 20px; }
+  .text-input-q label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 8px; }
+  .text-input-q input, .text-input-q textarea {
+    width: 100%; padding: 10px 14px; border: 2px solid #DDD; border-radius: 8px;
+    font-size: 0.9rem; font-family: inherit; transition: border 0.2s;
+  }
+  .text-input-q input:focus, .text-input-q textarea:focus {
+    outline: none; border-color: var(--navy);
+  }
+  .text-input-q textarea { height: 80px; resize: vertical; }
+
+  /* ── DRAG & DROP ── */
+  .drag-area { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .drag-chip {
+    padding: 7px 14px; background: white; border: 2px solid #CCCCCC;
+    border-radius: 20px; cursor: grab; font-size: 0.85rem;
+    transition: all 0.15s; user-select: none;
+  }
+  .drag-chip:hover { border-color: var(--navy); background: #EEF2F7; }
+  .drag-chip.dragging { opacity: 0.5; }
+  .drag-chip.used { opacity: 0.3; pointer-events: none; }
+  .drop-zone {
+    min-height: 44px; border: 2px dashed #CCCCCC; border-radius: 8px;
+    padding: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    background: #FAFAFA; transition: border-color 0.15s;
+  }
+  .drop-zone.over { border-color: var(--navy); background: #EEF2F7; }
+  .drop-zone .drag-chip { cursor: default; background: #E8F0FE; border-color: var(--steel); }
+
+  /* ── MATCHING ── */
+  .match-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    padding: 10px 14px; border-radius: 8px; font-size: 0.88rem;
+    cursor: pointer; border: 2px solid transparent; transition: all 0.15s;
+  }
+  .match-left  { background: #EEF2F7; border-color: #CCCCCC; }
+  .match-right { background: #FFF8EC; border-color: #CCCCCC; }
+  .match-item.selected  { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(28,53,87,0.2); }
+  .match-item.matched   { border-color: #28A745; background: #D4EDDA; cursor: default; }
+  .match-item.wrong-sel { border-color: #DC3545; background: #F8D7DA; }
+
+  /* ── ERROR HIGHLIGHT ── */
+  .error-text {
+    line-height: 2.0; font-size: 0.92rem; padding: 16px;
+    background: #F7FFFE; border: 2px solid var(--teal); border-radius: 8px; margin-bottom: 14px;
+  }
+  .error-word {
+    background: #FFD6D6; border-bottom: 3px solid #DC3545;
+    padding: 1px 4px; border-radius: 3px; cursor: pointer;
+    font-weight: 700; color: #8B0000; transition: background 0.15s;
+  }
+  .error-word:hover { background: #FFB3B3; }
+  .error-word.fixed { background: #D4EDDA; border-bottom-color: #28A745; color: #155724; }
+
+  /* ── SPEAKING TOPICS ── */
+  .topic-card {
+    background: #FFF; border-radius: 10px; padding: 16px;
+    border-left: 4px solid var(--coral); margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .topic-card h4 { font-size: 0.95rem; margin-bottom: 8px; }
+  .topic-card .unit-tag { font-size: 0.78rem; color: var(--mid); }
+  .countdown { font-size: 3rem; font-weight: 800; color: var(--navy); text-align: center; }
+  .timer-controls { display: flex; gap: 12px; justify-content: center; margin: 12px 0; }
+  .timer-btn {
+    padding: 10px 24px; border: none; border-radius: 8px; cursor: pointer;
+    font-size: 0.9rem; font-weight: 700; transition: all 0.2s;
+  }
+  .timer-btn.start  { background: var(--green); color: white; }
+  .timer-btn.reset  { background: #EEE; color: var(--dark); }
+  .timer-btn:hover  { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
+
+  /* ── CHECKLIST ── */
+  .checklist-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 16px; border-radius: 8px; margin-bottom: 8px;
+    background: #F7F9FC; border: 2px solid #EEE; transition: all 0.2s;
+    cursor: pointer;
+  }
+  .checklist-item:hover { border-color: var(--steel); background: #EEF2F7; }
+  .checklist-item.checked { background: #D4EDDA; border-color: #28A745; }
+  .chk-box {
+    width: 24px; height: 24px; border: 2px solid #CCC; border-radius: 5px;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; background: white; transition: all 0.15s;
+  }
+  .checklist-item.checked .chk-box { background: #28A745; border-color: #28A745; color: white; }
+  .chk-label { font-size: 0.9rem; line-height: 1.5; }
+  .chk-label strong { display: block; margin-bottom: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer;
+    font-size: 0.88rem; font-weight: 700; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: #2A4A6B; transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-orange { background: var(--orange); color: var(--dark); }
+  .btn:active { transform: translateY(0); }
+
+  /* ── SCORE SUMMARY ── */
+  .score-box {
+    background: white; border-radius: 12px; padding: 20px; text-align: center;
+    border: 3px solid var(--green); margin: 16px 0; display: none;
+  }
+  .score-box.show { display: block; }
+  .score-box .big-score { font-size: 2.5rem; font-weight: 800; color: var(--navy); }
+  .score-box p { color: var(--mid); font-size: 0.9rem; margin-top: 6px; }
+
+  /* ── PECS TABLE ── */
+  .pecs-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  .pecs-table th { padding: 10px 12px; text-align: left; color: white; }
+  .pecs-table td { padding: 10px 12px; border: 1px solid #DDD; vertical-align: top; }
+  .pecs-table tr:nth-child(even) td { background: #F7F9FC; }
+  .rating-input { width: 60px; padding: 4px 8px; border: 1px solid #CCC; border-radius: 6px; text-align: center; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .match-grid { grid-template-columns: 1fr; }
+    .options { margin-left: 0; }
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin-top: 6px; }
+  .progress-fill { height: 100%; background: var(--orange); border-radius: 2px; transition: width 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar h1">🎓 Stage 11 ESL – EOY Revision</div>
+    <div class="sub">LO 13.1  •  Units 7–12  •  Periods 119–124</div>
+  </div>
+  <div class="score-bar">Points: <span id="totalScore">0</span></div>
+</div>
+
+<div class="container">
+
+  <!-- Period Tabs -->
+  <div class="period-tabs">
+    <button class="period-tab active" data-p="119" onclick="showPanel('119')">119 – Vocab Blitz</button>
+    <button class="period-tab" data-p="120" onclick="showPanel('120')">120 – Reading</button>
+    <button class="period-tab" data-p="121" onclick="showPanel('121')">121 – Writing</button>
+    <button class="period-tab" data-p="122" onclick="showPanel('122')">122 – Grammar</button>
+    <button class="period-tab" data-p="123" onclick="showPanel('123')">123 – Speaking</button>
+    <button class="period-tab" data-p="124" onclick="showPanel('124')">124 – Mock & Reflect</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 119 – VOCABULARY BLITZ -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-119" class="panel active">
+
+    <!-- Vocabulary Quiz -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--orange); color:var(--dark)">
+        <span class="emoji">🔤</span>
+        <span>Vocabulary Match – Units 7–12</span>
+        <span class="timing">Quiz • 2 pts each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Match each word to its correct definition. Click a word, then click its definition.</div>
+        <div class="match-grid" id="vocab-match">
+          <div class="match-col" id="vocab-left"></div>
+          <div class="match-col" id="vocab-right"></div>
+        </div>
+        <div id="vocab-match-result" class="score-box"></div>
+        <button class="btn btn-primary" onclick="checkVocabMatch()">Check Answers</button>
+        <button class="btn btn-orange" style="margin-left:8px" onclick="resetVocabMatch()">Reset</button>
+      </div>
+    </div>
+
+    <!-- Stop the Bus -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--orange); color:var(--dark)">
+        <span class="emoji">🚌</span>
+        <span>Stop the Bus! – Word Challenge</span>
+        <span class="timing">Teams • Type your answers</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">A letter has been chosen for you. Type one word starting with that letter for each unit. You have <strong>60 seconds!</strong></div>
+        <div style="text-align:center; margin-bottom:16px">
+          <span style="font-size:2.5rem; font-weight:800; color:var(--navy)" id="stb-letter">S</span>
+          <button class="btn btn-orange" style="margin-left:12px; vertical-align:middle" onclick="randomLetter()">🎲 Random Letter</button>
+        </div>
+        <div id="stb-timer" class="countdown">60</div>
+        <div class="timer-controls">
+          <button class="timer-btn start" onclick="startSTBTimer()">▶ Start</button>
+          <button class="timer-btn reset" onclick="resetSTBTimer()">↺ Reset</button>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:12px">
+          <div class="text-input-q"><label>🤖 AI (Unit 7)</label><input type="text" placeholder="Word starting with S…"></div>
+          <div class="text-input-q"><label>🐾 Animals (Unit 8)</label><input type="text" placeholder="Word starting with S…"></div>
+          <div class="text-input-q"><label>🌿 Environment (Unit 9)</label><input type="text" placeholder="Word starting with S…"></div>
+          <div class="text-input-q"><label>🍚 Food (Unit 10)</label><input type="text" placeholder="Word starting with S…"></div>
+          <div class="text-input-q"><label>👗 Fashion (Unit 11)</label><input type="text" placeholder="Word starting with S…"></div>
+          <div class="text-input-q"><label>⚡ Technology (Unit 12)</label><input type="text" placeholder="Word starting with S…"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Word Definitions Multiple Choice -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--orange); color:var(--dark)">
+        <span class="emoji">❓</span>
+        <span>Vocabulary: Choose the Correct Meaning</span>
+        <span class="timing">10 questions • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div id="vocab-mcq-container"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkVocabMCQ()">Submit Answers</button>
+        <div id="vocab-mcq-result" class="score-box"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 120 – READING STRATEGIES -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-120" class="panel">
+
+    <!-- Strategy Identification -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--gold); color:var(--dark)">
+        <span class="emoji">📖</span>
+        <span>Identify the Reading Strategy</span>
+        <span class="timing">8 questions • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Read each action/task. Choose which reading strategy is being used: <strong>Skimming, Scanning, Inference,</strong> or <strong>Fact vs. Opinion</strong>.</div>
+        <div id="strat-mcq"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkStratMCQ()">Submit</button>
+        <div id="strat-result" class="score-box"></div>
+      </div>
+    </div>
+
+    <!-- Fact vs Opinion -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--gold); color:var(--dark)">
+        <span class="emoji">⚖️</span>
+        <span>Fact or Opinion?</span>
+        <span class="timing">6 sentences • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Decide whether each statement is a <strong>FACT</strong> (can be proved true/false) or an <strong>OPINION</strong> (someone's view).</div>
+        <div id="fact-opinion-container"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkFactOpinion()">Check</button>
+        <div id="fo-result" class="score-box"></div>
+      </div>
+    </div>
+
+    <!-- Title Prediction -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--gold); color:var(--dark)">
+        <span class="emoji">🔮</span>
+        <span>Title Prediction Practice</span>
+        <span class="timing">Open response</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">For each article title, write: ① what you think the text is about, and ② one vocabulary word you expect to find.</div>
+        <div id="title-pred-container"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 121 – WRITING TEXT TYPES -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-121" class="panel">
+
+    <!-- Text Type Sort -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--green)">
+        <span class="emoji">🗂️</span>
+        <span>Text Type Sort</span>
+        <span class="timing">4 extracts • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Match each extract to its text type. Click the extract, then click the correct text type label.</div>
+        <div id="text-type-sort"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkTextTypeSort()">Check Answers</button>
+        <div id="tts-result" class="score-box"></div>
+      </div>
+    </div>
+
+    <!-- Feature Identification -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--green)">
+        <span class="emoji">🔬</span>
+        <span>Text Feature Identification</span>
+        <span class="timing">8 questions • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Read each sentence. Identify which <strong>text feature</strong> it demonstrates.</div>
+        <div id="feature-mcq"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkFeatureMCQ()">Submit</button>
+        <div id="feature-result" class="score-box"></div>
+      </div>
+    </div>
+
+    <!-- Paragraph Builder -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--green)">
+        <span class="emoji">✍️</span>
+        <span>Sentence Order: Build a Paragraph</span>
+        <span class="timing">Drag & drop</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Drag the sentences into the correct order to build a well-structured paragraph.</div>
+        <div id="para-builder"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkParaOrder()">Check Order</button>
+        <div id="para-result" class="score-box"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 122 – GRAMMAR IN CONTEXT -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-122" class="panel">
+
+    <!-- Error Hunt -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--teal)">
+        <span class="emoji">🔴</span>
+        <span>Error Hunt: Click the Mistakes!</span>
+        <span class="timing">8 errors • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Click on each grammar error in the paragraph. The errors are highlighted in red. After clicking, select the correct version from the options that appear.</div>
+        <div class="error-text" id="error-hunt-text"></div>
+        <div id="error-corrections"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkErrors()">Check All</button>
+        <div id="error-result" class="score-box"></div>
+      </div>
+    </div>
+
+    <!-- Grammar Auction Interactive -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--teal)">
+        <span class="emoji">💰</span>
+        <span>Grammar Auction – Solo Practice</span>
+        <span class="timing">10 sentences • earn coins!</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">For each sentence: ① Decide if it's CORRECT ✓ or WRONG ✗  ② Set your confidence bid (0–100 coins)  ③ Submit to see the answer. Correct → WIN coins. Wrong → LOSE coins. Starting coins: 500.</div>
+        <div style="text-align:center; margin-bottom:16px">
+          <span style="font-size:1.4rem">🪙 Coins remaining: </span>
+          <span style="font-size:1.8rem; font-weight:800; color:var(--navy)" id="coin-display">500</span>
+        </div>
+        <div id="auction-container"></div>
+      </div>
+    </div>
+
+    <!-- Grammar Fill in the Blanks -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--teal)">
+        <span class="emoji">📝</span>
+        <span>Grammar: Choose the Correct Form</span>
+        <span class="timing">10 questions • 1 pt each</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Choose the correct grammatical form to complete each sentence.</div>
+        <div id="grammar-mcq"></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="checkGrammarMCQ()">Submit</button>
+        <div id="grammar-result" class="score-box"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 123 – SPEAKING & PRESENTATION -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-123" class="panel">
+
+    <!-- 60-second Timer -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--coral)">
+        <span class="emoji">⏱️</span>
+        <span>60-Second Speaking Timer</span>
+        <span class="timing">Draw a topic, then speak!</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Click <strong>Draw Topic</strong> to get a random speaking topic. Prepare for 30 seconds, then press <strong>Start</strong> and speak for 60 seconds without stopping!</div>
+        <div id="drawn-topic" style="display:none; margin-bottom:16px">
+          <div class="topic-card">
+            <div class="unit-tag" id="topic-unit"></div>
+            <h4 id="topic-text"></h4>
+          </div>
+          <div style="text-align:center; font-size:0.85rem; color:var(--mid); margin-bottom:12px">30 seconds to prepare, then start speaking!</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn start" style="background:var(--coral)" onclick="drawTopic()">🎲 Draw Topic</button>
+        </div>
+        <div id="speak-timer" class="countdown" style="display:none">60</div>
+        <div id="speak-controls" style="display:none" class="timer-controls">
+          <button class="timer-btn start" style="background:var(--coral)" onclick="startSpeakTimer()">▶ Speak!</button>
+          <button class="timer-btn reset" onclick="resetSpeakTimer()">↺ Reset</button>
+        </div>
+        <div id="speak-done" style="display:none; text-align:center; padding:16px; background:#D4EDDA; border-radius:8px; color:#155724; font-weight:700">
+          ✅ Time's up! Great job! Self-rate your PECS below.
+        </div>
+      </div>
+    </div>
+
+    <!-- PECS Self-Rating -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--coral)">
+        <span class="emoji">🌟</span>
+        <span>PECS Self-Rating</span>
+        <span class="timing">Rate yourself after speaking</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">After your speaking practice, honestly rate yourself 1–4 on each PECS criterion.</div>
+        <table class="pecs-table">
+          <tr>
+            <th style="background:var(--coral); width:60px">Letter</th>
+            <th style="background:var(--coral)">Criterion</th>
+            <th style="background:var(--coral)">What it means</th>
+            <th style="background:var(--coral); width:80px">Score /4</th>
+          </tr>
+          <tr>
+            <td style="font-weight:800; color:var(--coral); text-align:center; font-size:1.5rem">P</td>
+            <td><strong>Pronunciation & Pacing</strong></td>
+            <td>Easy to understand? Good speed?</td>
+            <td><input class="rating-input" type="number" min="1" max="4" placeholder="1–4" id="pecs-p"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; color:var(--teal); text-align:center; font-size:1.5rem">E</td>
+            <td><strong>Examples Used</strong></td>
+            <td>Real examples or evidence given?</td>
+            <td><input class="rating-input" type="number" min="1" max="4" placeholder="1–4" id="pecs-e"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; color:var(--green); text-align:center; font-size:1.5rem">C</td>
+            <td><strong>Clarity of Ideas</strong></td>
+            <td>Organised logically? Easy to follow?</td>
+            <td><input class="rating-input" type="number" min="1" max="4" placeholder="1–4" id="pecs-c"></td>
+          </tr>
+          <tr>
+            <td style="font-weight:800; color:var(--gold); text-align:center; font-size:1.5rem">S</td>
+            <td><strong>Sentence Variety & Vocab</strong></td>
+            <td>Range of vocabulary & structures?</td>
+            <td><input class="rating-input" type="number" min="1" max="4" placeholder="1–4" id="pecs-s"></td>
+          </tr>
+        </table>
+        <button class="btn btn-success" style="margin-top:12px" onclick="calcPECS()">Calculate PECS Score</button>
+        <div id="pecs-result" style="margin-top:12px; font-size:0.95rem; display:none"></div>
+      </div>
+    </div>
+
+    <!-- Debate Argument Builder -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--coral)">
+        <span class="emoji">🗣️</span>
+        <span>Debate Topic Card Generator</span>
+        <span class="timing">Practise arguing both sides</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Draw a debate topic. Write arguments FOR and AGAINST. Use the sentence starters shown.</div>
+        <button class="timer-btn start" style="background:var(--coral); margin-bottom:16px" onclick="drawDebateTopic()">🎲 Draw Debate Topic</button>
+        <div id="debate-topic" style="display:none">
+          <div class="topic-card" style="border-left-color:var(--coral); margin-bottom:12px">
+            <div class="unit-tag" id="debate-unit"></div>
+            <h4 id="debate-stmt" style="font-size:1.1rem; color:var(--dark)"></h4>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+            <div class="text-input-q">
+              <label style="color:var(--green)">✅ Arguments FOR:</label>
+              <textarea placeholder="I believe… / One strong argument is… / For example…"></textarea>
+            </div>
+            <div class="text-input-q">
+              <label style="color:var(--coral)">❌ Arguments AGAINST:</label>
+              <textarea placeholder="On the other hand… / However… / It is important to consider…"></textarea>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px; padding:10px 14px; background:#FFECE5; border-radius:8px; font-size:0.85rem">
+          <strong>Useful phrases:</strong> I believe…  •  One strong argument is…  •  On the other hand…  •  However, it's important to consider…  •  To conclude…
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- PERIOD 124 – MOCK & REFLECT -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div id="panel-124" class="panel">
+
+    <!-- Writing Checklist -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--steel)">
+        <span class="emoji">✅</span>
+        <span>EOY Writing Self-Assessment Checklist</span>
+        <span class="timing">Check your own writing</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">After completing a writing task (in class or as practice), tick each box to see how you did. Be honest!</div>
+        <div id="writing-checklist"></div>
+        <div id="checklist-score" style="margin-top:12px; font-size:0.95rem; color:var(--mid)"></div>
+      </div>
+    </div>
+
+    <!-- Mock Task Prompt -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--steel)">
+        <span class="emoji">📝</span>
+        <span>Mock Writing Task</span>
+        <span class="timing">25 minutes – Choose Task A or B</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Choose ONE task. Use the planning space first (3 minutes), then write your response (22 minutes).</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px">
+          <div style="padding:16px; background:#EEF3F8; border-radius:10px; border-left:4px solid var(--steel)">
+            <p style="font-weight:700; color:var(--steel); margin-bottom:8px">📄 Task A – Formal Report</p>
+            <p style="font-size:0.88rem; line-height:1.6">Write a report for your school principal on the main causes of food insecurity in your region and recommend one solution. (~150 words)</p>
+            <p style="margin-top:8px; font-size:0.82rem; color:var(--mid)">✓ Title + subheadings  ✓ Formal tone  ✓ Passive voice  ✓ Recommendation</p>
+          </div>
+          <div style="padding:16px; background:#FFF8F0; border-radius:10px; border-left:4px solid var(--coral)">
+            <p style="font-weight:700; color:var(--coral); margin-bottom:8px">📰 Task B – Magazine Article</p>
+            <p style="font-size:0.88rem; line-height:1.6">Write a magazine article for young readers explaining why fast fashion is harmful and suggesting one thing teenagers can do. (~150 words)</p>
+            <p style="margin-top:8px; font-size:0.82rem; color:var(--mid)">✓ Eye-catching title  ✓ Semi-formal tone  ✓ Comparisons  ✓ Call to action</p>
+          </div>
+        </div>
+        <div class="text-input-q" style="margin-bottom:12px">
+          <label>📋 My Plan (3 minutes – note key points, vocab, structure):</label>
+          <textarea placeholder="Main idea / thesis:&#10;Point 1:&#10;Point 2:&#10;Conclusion:&#10;Key vocabulary I will use:" style="height:100px"></textarea>
+        </div>
+        <div class="text-input-q">
+          <label>✏️ My Response:</label>
+          <textarea id="mock-response" placeholder="Write your response here (aim for ~150 words)…" style="height:280px"></textarea>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="countWords()">Count Words</button>
+        <span id="word-count" style="margin-left:12px; color:var(--mid); font-size:0.88rem"></span>
+      </div>
+    </div>
+
+    <!-- Exit Ticket -->
+    <div class="activity-card">
+      <div class="activity-header" style="background:var(--steel)">
+        <span class="emoji">🎟️</span>
+        <span>Learning Journey Exit Ticket</span>
+        <span class="timing">5 minutes – Reflect before you leave</span>
+      </div>
+      <div class="activity-body">
+        <div class="instr">Reflect honestly on your learning. Your answers will help you focus your study before the EOY Assessment.</div>
+        <div class="text-input-q" style="margin-bottom:16px">
+          <label>💪 The skill I feel MOST confident about going into the EOY Assessment:</label>
+          <input type="text" placeholder="e.g. writing formal reports, vocabulary…">
+        </div>
+        <div class="text-input-q" style="margin-bottom:16px">
+          <label>📚 The skill I still want to practise before the EOY Assessment:</label>
+          <input type="text" placeholder="e.g. grammar conditionals, speaking fluency…">
+        </div>
+        <div class="text-input-q" style="margin-bottom:16px">
+          <label>⭐ One piece of advice I would give myself for exam day:</label>
+          <input type="text" placeholder="e.g. stay calm, read carefully, plan first…">
+        </div>
+        <div style="background:#1C3557; border-radius:10px; padding:20px; text-align:center; margin-top:16px">
+          <div style="font-size:1.4rem; font-weight:800; color:var(--orange)">You've Got This! 💪</div>
+          <div style="font-size:0.9rem; color:#B0C4D8; margin-top:6px; font-style:italic">Preparation is confidence. You have worked hard — now show it!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── GLOBAL STATE ─────────────────────────────────────────────────────────────
+let totalScore = 0;
+function addScore(n) {
+  totalScore += n;
+  document.getElementById('totalScore').textContent = totalScore;
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────────
+function showPanel(p) {
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.period-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-' + p).classList.add('active');
+  document.querySelector('[data-p="' + p + '"]').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── MCQ HELPER ────────────────────────────────────────────────────────────────
+function buildMCQ(containerId, questions) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  questions.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `
+      <div class="q-text"><div class="q-num">${qi+1}</div><div>${q.q}</div></div>
+      <div class="options">
+        ${q.opts.map((o, oi) => `<button class="opt" data-qi="${qi}" data-oi="${oi}" onclick="selectOpt(this,${qi},${oi},${q.ans},\`${q.feedback || ''}\`)">${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${containerId}-${qi}"></div>`;
+    container.appendChild(div);
+  });
+}
+
+function selectOpt(btn, qi, oi, ans, fb) {
+  const opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  if (oi === ans) {
+    btn.classList.add('correct');
+    showFeedback(btn, '✅ Correct! ' + fb, true);
+    addScore(1);
+  } else {
+    btn.classList.add('wrong');
+    opts[ans].classList.add('correct');
+    showFeedback(btn, '❌ The correct answer is: ' + btn.parentElement.children[ans].textContent + '. ' + fb, false);
+  }
+}
+
+function showFeedback(btn, text, ok) {
+  const id = btn.closest('.quiz-q').querySelector('.feedback');
+  id.textContent = text;
+  id.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+}
+
+function checkMCQ(containerId, questions, resultId) {
+  // for submit-all style quizzes
+  let correct = 0;
+  questions.forEach((q, qi) => {
+    const opts = document.querySelectorAll(`[data-qi="${qi}"]`);
+    // already handled by selectOpt
+  });
+}
+
+// ── PERIOD 119: VOCABULARY MATCH ─────────────────────────────────────────────
+const vocabPairs = [
+  { word: 'algorithm', def: 'A set of rules a computer follows to solve a problem (AI)' },
+  { word: 'endangered', def: 'At risk of dying out (Animals)' },
+  { word: 'sustainable', def: 'Able to continue without harming the future (Environment)' },
+  { word: 'malnutrition', def: 'Poor health caused by lack of nutrients (Food)' },
+  { word: 'fast fashion', def: 'Cheap clothing made quickly, often harming the environment (Fashion)' },
+  { word: 'automation', def: 'The use of technology to do tasks without humans (Technology)' },
+];
+let vocabSelected = null;
+function initVocabMatch() {
+  const shuffled = [...vocabPairs].sort(() => Math.random() - 0.5);
+  const defsShuffled = [...vocabPairs].sort(() => Math.random() - 0.5);
+  const left = document.getElementById('vocab-left');
+  const right = document.getElementById('vocab-right');
+  left.innerHTML = ''; right.innerHTML = '';
+  shuffled.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'match-item match-left';
+    el.textContent = p.word;
+    el.dataset.word = p.word;
+    el.onclick = () => matchSelect(el, 'word');
+    left.appendChild(el);
+  });
+  defsShuffled.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'match-item match-right';
+    el.textContent = p.def;
+    el.dataset.word = p.word;
+    el.onclick = () => matchSelect(el, 'def');
+    right.appendChild(el);
+  });
+}
+let matchFirst = null;
+function matchSelect(el, side) {
+  if (el.classList.contains('matched')) return;
+  if (!matchFirst) {
+    el.classList.add('selected');
+    matchFirst = el;
+  } else {
+    if (matchFirst === el) { el.classList.remove('selected'); matchFirst = null; return; }
+    if (matchFirst.dataset.word === el.dataset.word) {
+      [matchFirst, el].forEach(e => { e.classList.remove('selected'); e.classList.add('matched'); });
+      addScore(2);
+    } else {
+      [matchFirst, el].forEach(e => { e.classList.add('wrong-sel'); setTimeout(() => e.classList.remove('wrong-sel'), 600); });
+      matchFirst.classList.remove('selected');
+    }
+    matchFirst = null;
+  }
+}
+function checkVocabMatch() {
+  const matched = document.querySelectorAll('#vocab-match .matched').length;
+  const res = document.getElementById('vocab-match-result');
+  res.innerHTML = `<div class="big-score">${matched/2} / ${vocabPairs.length}</div><p>Pairs correctly matched</p>`;
+  res.classList.add('show');
+}
+function resetVocabMatch() {
+  document.getElementById('vocab-match-result').classList.remove('show');
+  matchFirst = null;
+  initVocabMatch();
+}
+
+// ── PERIOD 119: STOP THE BUS TIMER ───────────────────────────────────────────
+let stbInterval = null;
+const letters = 'ABCDEFGHIJKLMNPRSTW'.split('');
+function randomLetter() {
+  const l = letters[Math.floor(Math.random() * letters.length)];
+  document.getElementById('stb-letter').textContent = l;
+  document.querySelectorAll('#panel-119 input[type=text]').forEach(i => { i.placeholder = 'Word starting with ' + l + '…'; i.value = ''; });
+}
+function startSTBTimer() {
+  if (stbInterval) return;
+  let t = parseInt(document.getElementById('stb-timer').textContent);
+  stbInterval = setInterval(() => {
+    t--; document.getElementById('stb-timer').textContent = t;
+    if (t <= 0) { clearInterval(stbInterval); stbInterval = null; document.getElementById('stb-timer').textContent = '⏰ TIME!'; }
+  }, 1000);
+}
+function resetSTBTimer() { clearInterval(stbInterval); stbInterval = null; document.getElementById('stb-timer').textContent = '60'; }
+
+// ── PERIOD 119: VOCAB MCQ ──────────────────────────────────────────────────
+const vocabMCQs = [
+  { q: 'Which word means "a prediction made by a computer based on data"?', opts: ['algorithm', 'forecast', 'automation', 'interface'], ans: 1, feedback: 'A forecast is a prediction; algorithms generate them.' },
+  { q: 'A species that will soon disappear from Earth is called…', opts: ['migratory', 'endangered', 'predatory', 'territorial'], ans: 1, feedback: 'Endangered = at risk of extinction.' },
+  { q: 'Which adjective describes development that does not harm future generations?', opts: ['renewable', 'recyclable', 'sustainable', 'biodegradable'], ans: 2, feedback: 'Sustainable = able to be maintained without negative impact on the future.' },
+  { q: '"The clothes were _______ by workers in the factory." Choose the passive voice form.', opts: ['making', 'make', 'made', 'have make'], ans: 2, feedback: '"made" is the past participle used in passive voice.' },
+  { q: 'Which word means producing very little waste or pollution?', opts: ['disposable', 'eco-friendly', 'synthetic', 'mass-produced'], ans: 1, feedback: 'Eco-friendly = not harmful to the environment.' },
+  { q: '"If the government _______ more, pollution would decrease." (Second Conditional)', opts: ['invests', 'invested', 'will invest', 'has invested'], ans: 1, feedback: 'Second conditional: If + past simple, would + infinitive.' },
+  { q: 'The word "biodiversity" refers to…', opts: ['a type of farming', 'the variety of life in an area', 'a renewable energy source', 'a food processing technique'], ans: 1, feedback: 'Biodiversity = the variety of plant and animal life in an ecosystem.' },
+  { q: 'Which linking word shows CONTRAST?', opts: ['therefore', 'furthermore', 'however', 'as a result'], ans: 2, feedback: '"However" introduces a contrasting idea.' },
+  { q: 'A "relative clause" gives extra information about…', opts: ['a verb', 'a noun', 'a whole sentence', 'an adjective'], ans: 1, feedback: 'Relative clauses modify nouns: "the company which made it..."' },
+  { q: '"Carbon footprint" refers to…', opts: ['how far you walk each day', 'the amount of CO₂ produced by your activities', 'the footprints left in carbon deposits', 'a type of environmental tax'], ans: 1, feedback: 'Carbon footprint = total greenhouse gas emissions caused by an individual or activity.' },
+];
+buildMCQ('vocab-mcq-container', vocabMCQs);
+function checkVocabMCQ() {
+  const r = document.getElementById('vocab-mcq-result');
+  r.innerHTML = '<div class="big-score">✅ Check the answers above!</div><p>Each correct answer earns 1 point.</p>';
+  r.classList.add('show');
+}
+
+// ── PERIOD 120: STRATEGY MCQ ──────────────────────────────────────────────────
+const stratMCQs = [
+  { q: 'You glance through a newspaper article in 30 seconds to understand its general topic. This is…', opts: ['Scanning', 'Skimming', 'Inference', 'Fact vs. Opinion'], ans: 1, feedback: 'Skimming = reading quickly for the main idea.' },
+  { q: 'You search a menu quickly to find the price of a specific dish. This is…', opts: ['Inference', 'Skimming', 'Scanning', 'Fact vs. Opinion'], ans: 2, feedback: 'Scanning = searching for specific information.' },
+  { q: 'The text says "She slammed the door and didn\'t speak at lunch." You conclude she is angry. This is…', opts: ['Skimming', 'Fact vs. Opinion', 'Scanning', 'Inference'], ans: 3, feedback: 'Inference = reading between the lines.' },
+  { q: '"Water covers 71% of Earth\'s surface." This is a…', opts: ['Opinion', 'Fact', 'Inference', 'Prediction'], ans: 1, feedback: 'This can be proved true — it is a FACT.' },
+  { q: '"In my view, solar energy is the best solution to climate change." This is a…', opts: ['Fact', 'Inference', 'Opinion', 'Statistic'], ans: 2, feedback: '"In my view" signals an OPINION.' },
+  { q: 'You find a specific date in a long history article without reading everything. This is…', opts: ['Inference', 'Skimming', 'Fact vs. Opinion', 'Scanning'], ans: 3, feedback: 'Scanning = looking for specific data (dates, names, numbers).' },
+  { q: 'Which phrase signals an OPINION?', opts: ['"Scientists have discovered that…"', '"Statistics show…"', '"It is widely believed that…"', '"In 2023, the data confirmed…"'], ans: 2, feedback: '"It is widely believed" = opinion marker.' },
+  { q: 'You read only the first sentence of each paragraph to understand the structure. This is…', opts: ['Inference', 'Scanning', 'Skimming', 'Summarising'], ans: 2, feedback: 'Skimming often involves reading topic sentences quickly.' },
+];
+buildMCQ('strat-mcq', stratMCQs);
+function checkStratMCQ() {
+  const r = document.getElementById('strat-result');
+  r.innerHTML = '<div class="big-score">✅ Check above!</div><p>Each correct answer earns 1 point.</p>';
+  r.classList.add('show');
+}
+
+// ── PERIOD 120: FACT OR OPINION ───────────────────────────────────────────────
+const factOpinionQs = [
+  { s: '"Fresh water covers less than 3% of Earth\'s surface."', ans: 'fact' },
+  { s: '"In my opinion, everyone should become vegetarian to help the planet."', ans: 'opinion' },
+  { s: '"The global population reached 8 billion in 2022."', ans: 'fact' },
+  { s: '"Clearly, fast fashion is the biggest environmental problem today."', ans: 'opinion' },
+  { s: '"Deforestation in the Amazon has increased by 22% since 2019."', ans: 'fact' },
+  { s: '"It is obvious that technology will eventually solve all climate issues."', ans: 'opinion' },
+];
+function initFactOpinion() {
+  const c = document.getElementById('fact-opinion-container');
+  c.innerHTML = '';
+  factOpinionQs.forEach((q, i) => {
+    c.innerHTML += `
+      <div class="quiz-q" style="margin-bottom:16px">
+        <div class="q-text"><div class="q-num">${i+1}</div><div style="font-style:italic">${q.s}</div></div>
+        <div class="options">
+          <button class="opt" onclick="checkFO(this,'fact','${q.ans}')">📌 Fact</button>
+          <button class="opt" onclick="checkFO(this,'opinion','${q.ans}')">💭 Opinion</button>
+        </div>
+        <div class="feedback" id="fo-${i}"></div>
+      </div>`;
+  });
+}
+function checkFO(btn, choice, ans) {
+  const opts = btn.parentElement.querySelectorAll('.opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  if (choice === ans) {
+    btn.classList.add('correct');
+    const fb = btn.closest('.quiz-q').querySelector('.feedback');
+    fb.textContent = '✅ Correct!';
+    fb.className = 'feedback show ok';
+    addScore(1);
+  } else {
+    btn.classList.add('wrong');
+    opts.forEach(o => { if ((o.textContent.toLowerCase().includes(ans))) o.classList.add('correct'); });
+    const fb = btn.closest('.quiz-q').querySelector('.feedback');
+    fb.textContent = '❌ This is a ' + ans + '. ' + (ans === 'opinion' ? 'Look for words like "clearly", "in my view", "obviously".' : 'This is a verifiable statement.');
+    fb.className = 'feedback show bad';
+  }
+}
+function checkFactOpinion() {
+  const r = document.getElementById('fo-result');
+  r.innerHTML = '<div class="big-score">✅ Check above!</div>';
+  r.classList.add('show');
+}
+initFactOpinion();
+
+// ── PERIOD 120: TITLE PREDICTION ──────────────────────────────────────────────
+const titlePreds = [
+  { title: '"The Rise of Artificial Intelligence"', unit: 'Unit 7' },
+  { title: '"Why Animals Change Their Behaviour"', unit: 'Unit 8' },
+  { title: '"Our Disappearing Water Supply"', unit: 'Unit 9' },
+  { title: '"Who Will Feed the World?"', unit: 'Unit 10' },
+  { title: '"Fast Fashion\'s Hidden Cost"', unit: 'Unit 11' },
+];
+function initTitlePreds() {
+  const c = document.getElementById('title-pred-container');
+  c.innerHTML = titlePreds.map((t, i) => `
+    <div style="margin-bottom:16px; padding:14px; background:#FFFBE5; border-radius:8px; border-left:4px solid var(--gold)">
+      <div style="font-size:0.8rem; color:var(--mid); margin-bottom:6px">${t.unit}</div>
+      <div style="font-weight:700; margin-bottom:10px">${t.title}</div>
+      <div class="text-input-q" style="margin-bottom:8px">
+        <label>① What is this text about?</label>
+        <input type="text" placeholder="I think it is about…">
+      </div>
+      <div class="text-input-q">
+        <label>② One vocabulary word you expect to find:</label>
+        <input type="text" placeholder="e.g. technology, habitat…">
+      </div>
+    </div>`).join('');
+}
+initTitlePreds();
+
+// ── PERIOD 121: TEXT TYPE SORT ────────────────────────────────────────────────
+const extractData = [
+  { text: '"The data clearly indicates a 40% increase in plastic waste since 2015, suggesting immediate government intervention is required."', ans: 'Formal Report' },
+  { text: '"I honestly can\'t believe how many hours I spend scrolling – it\'s gotten way out of hand lately!"', ans: 'Blog Post' },
+  { text: '"Should teenagers worry about AI? We spoke to three students to find out the surprising truth…"', ans: 'Magazine Article' },
+  { text: '"In my view, students who eat breakfast perform significantly better — and the evidence backs this up."', ans: 'Opinion Essay' },
+];
+const ttTypes = ['Formal Report', 'Blog Post', 'Magazine Article', 'Opinion Essay'];
+let selectedExtract = null;
+function initTextTypeSort() {
+  const c = document.getElementById('text-type-sort');
+  c.innerHTML = `
+    <div style="margin-bottom:16px">
+      <strong>Extracts:</strong>
+      ${extractData.map((e, i) => `
+        <div id="ext-${i}" onclick="selectExtract(${i})" style="padding:10px 14px; margin:8px 0; background:#F7FFFE; border:2px solid #CCCCCC; border-radius:8px; cursor:pointer; font-style:italic; font-size:0.88rem; transition:all 0.15s">
+          <span style="font-weight:700; color:var(--green); margin-right:8px">${i+1}</span>${e.text}
+        </div>`).join('')}
+    </div>
+    <div>
+      <strong>Text Types – Click to assign selected extract:</strong>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px">
+        ${ttTypes.map(t => `
+          <button onclick="assignTextType('${t}')" style="padding:10px 18px; border:2px solid var(--green); border-radius:8px; background:white; cursor:pointer; font-weight:700; color:var(--green); transition:all 0.15s" id="ttbtn-${t.replace(/ /g,'_')}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div id="tt-assignments" style="margin-top:16px"></div>`;
+}
+const ttAssigned = {};
+function selectExtract(i) {
+  selectedExtract = i;
+  document.querySelectorAll('[id^="ext-"]').forEach(e => e.style.borderColor = '#CCCCCC');
+  document.getElementById('ext-' + i).style.borderColor = 'var(--green)';
+}
+function assignTextType(type) {
+  if (selectedExtract === null) { alert('Click an extract first!'); return; }
+  ttAssigned[selectedExtract] = type;
+  const div = document.getElementById('tt-assignments');
+  const id = 'assign-' + selectedExtract;
+  let existing = document.getElementById(id);
+  if (!existing) { existing = document.createElement('div'); existing.id = id; div.appendChild(existing); }
+  existing.style.cssText = 'padding:8px 12px; background:#E8FFF0; border-radius:8px; margin-bottom:6px; font-size:0.88rem; border:1px solid var(--green)';
+  existing.innerHTML = `<strong>Extract ${selectedExtract+1}</strong> → ${type}`;
+  document.getElementById('ext-' + selectedExtract).style.borderColor = '#28A745';
+  selectedExtract = null;
+}
+function checkTextTypeSort() {
+  let correct = 0;
+  extractData.forEach((e, i) => {
+    if (ttAssigned[i] === e.ans) correct++;
+    const el = document.getElementById('ext-' + i);
+    const assignEl = document.getElementById('assign-' + i);
+    if (ttAssigned[i] === e.ans) {
+      el.style.borderColor = '#28A745'; el.style.background = '#D4EDDA';
+    } else {
+      el.style.borderColor = '#DC3545'; el.style.background = '#F8D7DA';
+      if (assignEl) assignEl.innerHTML += ` <em style="color:red">(Correct: ${e.ans})</em>`;
+    }
+  });
+  addScore(correct);
+  const r = document.getElementById('tts-result');
+  r.innerHTML = `<div class="big-score">${correct} / ${extractData.length}</div><p>Text types correctly identified</p>`;
+  r.classList.add('show');
+}
+initTextTypeSort();
+
+// ── PERIOD 121: FEATURE MCQ ───────────────────────────────────────────────────
+const featureMCQs = [
+  { q: '"The report found that pollution levels have risen by 30% (Smith, 2023)." This demonstrates:', opts: ['Formal tone', 'Topic sentence', 'Evidence with source', 'Opinion statement'], ans: 2, feedback: 'Citing statistics with a source = evidence in formal writing.' },
+  { q: '"In this article, we explore why sharks are not the monsters movies make them out to be." This is:', opts: ['A conclusion', 'An introduction/hook', 'A topic sentence', 'A linking device'], ans: 1, feedback: 'An engaging opening that hooks the reader = introduction/hook (magazine article style).' },
+  { q: '"However, not everyone agrees with this view." This word functions as:', opts: ['A topic sentence', 'A linking device showing contrast', 'Evidence', 'A conclusion signal'], ans: 1, feedback: '"However" is a linking device that shows contrast.' },
+  { q: '"In conclusion, governments must act now to prevent further environmental damage." This is:', opts: ['A topic sentence', 'An introduction', 'A conclusion with recommendation', 'An opinion marker'], ans: 2, feedback: '"In conclusion" + recommendation = formal conclusion.' },
+  { q: '"Fashion brands, which produce millions of items each year, contribute heavily to water pollution." The underlined clause is:', opts: ['A relative clause', 'A conditional clause', 'A topic sentence', 'An adverbial clause'], ans: 0, feedback: '"which produce millions of items each year" is a non-defining relative clause.' },
+  { q: '"The water is being polluted by industrial waste." This sentence uses:', opts: ['Active voice', 'Passive voice', 'Second conditional', 'Relative clause'], ans: 1, feedback: '"is being polluted" = present continuous passive voice.' },
+  { q: 'In a magazine article, the TONE should be:', opts: ['Completely informal/slang', 'Overly technical', 'Semi-formal and engaging', 'The same as a legal document'], ans: 2, feedback: 'Magazine articles use semi-formal, engaging language to appeal to their audience.' },
+  { q: '"Food waste is the biggest challenge. First, millions of tonnes of food are discarded. Furthermore, distribution problems worsen the issue." Here, "Furthermore" is:', opts: ['A contrast linker', 'A result linker', 'An addition linker', 'A concession linker'], ans: 2, feedback: '"Furthermore" adds information, making it an addition linking device.' },
+];
+buildMCQ('feature-mcq', featureMCQs);
+function checkFeatureMCQ() {
+  const r = document.getElementById('feature-result');
+  r.innerHTML = '<div class="big-score">✅ Check above!</div>';
+  r.classList.add('show');
+}
+
+// ── PERIOD 121: PARAGRAPH BUILDER (DRAG) ─────────────────────────────────────
+const paraItems = [
+  "In conclusion, governments and individuals must work together to reduce fashion waste before it is too late.",
+  "Fast fashion is one of the biggest contributors to global pollution.",
+  "For example, a single pair of jeans requires approximately 7,500 litres of water to produce.",
+  "Furthermore, many garments end up in landfill within just a few months of purchase.",
+  "This clearly demonstrates that the fashion industry must adopt more sustainable practices.",
+];
+const paraCorrectOrder = [1, 2, 3, 4, 0]; // correct index order
+let paraOrder = [];
+function initParaBuilder() {
+  const c = document.getElementById('para-builder');
+  const shuffled = [...paraItems.keys()].sort(() => Math.random() - 0.5);
+  c.innerHTML = `
+    <div style="margin-bottom:10px; font-size:0.85rem; color:var(--mid)">Drag sentences into the correct order:</div>
+    <div class="drag-area" id="para-source">
+      ${shuffled.map(i => `<div class="drag-chip" draggable="true" data-i="${i}" ondragstart="dragStart(event)">${paraItems[i]}</div>`).join('')}
+    </div>
+    <div style="margin:12px 0; font-size:0.85rem; color:var(--mid)">Drop here in order:</div>
+    <div class="drop-zone" id="para-drop" style="flex-direction:column; min-height:160px"
+      ondragover="event.preventDefault(); this.classList.add('over')"
+      ondragleave="this.classList.remove('over')"
+      ondrop="dropPara(event)">
+      <span style="color:#CCC; font-size:0.85rem; padding:8px" id="para-placeholder">Drop sentences here...</span>
+    </div>`;
+  paraOrder = [];
+}
+function dragStart(e) { e.dataTransfer.setData('text/plain', e.target.dataset.i); e.target.classList.add('dragging'); }
+function dropPara(e) {
+  e.preventDefault();
+  document.getElementById('para-drop').classList.remove('over');
+  const i = e.dataTransfer.getData('text/plain');
+  const src = document.querySelector(`[data-i="${i}"]`);
+  if (!src || paraOrder.includes(parseInt(i))) return;
+  paraOrder.push(parseInt(i));
+  src.classList.add('used');
+  const drop = document.getElementById('para-drop');
+  const placeholder = document.getElementById('para-placeholder');
+  if (placeholder) placeholder.remove();
+  const chip = document.createElement('div');
+  chip.className = 'drag-chip';
+  chip.style.cssText = 'background:#E8F0FE; border-color:var(--steel); cursor:pointer; width:100%; margin:3px 0; font-size:0.85rem;';
+  chip.textContent = (paraOrder.length) + '. ' + paraItems[parseInt(i)];
+  chip.onclick = () => {
+    paraOrder = paraOrder.filter(x => x !== parseInt(i));
+    chip.remove();
+    src.classList.remove('used');
+    if (document.getElementById('para-drop').children.length === 0) {
+      document.getElementById('para-drop').innerHTML = '<span style="color:#CCC; font-size:0.85rem; padding:8px" id="para-placeholder">Drop sentences here...</span>';
+    }
+  };
+  drop.appendChild(chip);
+}
+function checkParaOrder() {
+  const correct = paraOrder.length === paraCorrectOrder.length && paraOrder.every((v, i) => v === paraCorrectOrder[i]);
+  const r = document.getElementById('para-result');
+  if (correct) {
+    r.innerHTML = '<div class="big-score">🎉 Perfect Order!</div><p>Your paragraph is logically structured.</p>';
+    addScore(3);
+  } else {
+    r.innerHTML = `<div class="big-score">Not quite!</div><p>Correct order: Topic sentence → Evidence → More evidence → Comment → Conclusion.<br>Try: "${paraCorrectOrder.map(i => (paraOrder.indexOf(i)+1) || '?').join(' → ')}"</p>`;
+  }
+  r.classList.add('show');
+}
+initParaBuilder();
+
+// ── PERIOD 122: ERROR HUNT ────────────────────────────────────────────────────
+const errors = [
+  { wrong: 'are', correct: 'is', rule: 'Subject-verb agreement: "The amount" is singular → use "is"' },
+  { wrong: 'the most serious', correct: 'the most serious', rule: 'Superlative: correct! But it needs a plural noun → "challenges"' },
+  { wrong: 'wells with much effort', correct: 'wells with great effort', rule: 'Collocation: "great effort" not "much effort"' },
+  { wrong: 'will invest', correct: 'invested', rule: 'First conditional uses: If + present simple (not "will" in the if-clause)' },
+  { wrong: 'can', correct: 'would', rule: 'Second conditional: If + past simple → would (not can)' },
+  { wrong: 'which recycles water are', correct: 'that recycles water is', rule: 'Relative clause: "technology" is singular → "is"; use "that" for defining clauses' },
+  { wrong: 'more expensive than', correct: 'more expensive than', rule: 'Comparative: Actually correct! But check context — it should say "more expensive than any other solution" ✓' },
+  { wrong: 'use', correct: 'used', rule: 'Passive voice: "should be used" (past participle needed)' },
+];
+function initErrorHunt() {
+  document.getElementById('error-hunt-text').innerHTML = `
+    <strong>Water Shortage – A Global Crisis</strong><br><br>
+    The amount of fresh water resources <span class="error-word" onclick="clickError(this,'are')">'are'</span> decreasing every year. Many scientists believe that this is one of <span class="error-word" onclick="clickError(this,'the most serious')">'the most serious'</span> environmental challenge of our time. In developing countries, water is often pumped by people from <span class="error-word" onclick="clickError(this,'wells with much effort')">'wells with much effort'</span>. If governments <span class="error-word" onclick="clickError(this,'will invest')">'will invest'</span> in better infrastructure, the situation <span class="error-word" onclick="clickError(this,'can')">'can'</span> improve significantly. The technology <span class="error-word" onclick="clickError(this,'which recycles water are')">'which recycles water are'</span> already available; however, it is <span class="error-word" onclick="clickError(this,'more expensive than')">'more expensive than'</span> any other solution. Scientists recommend that water should be <span class="error-word" onclick="clickError(this,'use')">'use'</span> more careful in all industries.`;
+}
+let errorClicked = [];
+function clickError(el, phrase) {
+  if (errorClicked.includes(phrase)) return;
+  errorClicked.push(phrase);
+  el.classList.add('fixed');
+  const err = errors.find(e => e.wrong === phrase);
+  if (err) {
+    const c = document.getElementById('error-corrections');
+    c.innerHTML += `<div style="padding:8px 12px; background:#D4EDDA; border-radius:6px; margin:4px 0; font-size:0.85rem">
+      <strong>Found:</strong> "${phrase}" → <strong>Should be:</strong> "${err.correct}" — ${err.rule}</div>`;
+    addScore(1);
+  }
+}
+function checkErrors() {
+  const r = document.getElementById('error-result');
+  r.innerHTML = `<div class="big-score">${errorClicked.length} / 8</div><p>Errors found and clicked</p>`;
+  r.classList.add('show');
+}
+initErrorHunt();
+
+// ── PERIOD 122: GRAMMAR AUCTION ───────────────────────────────────────────────
+const auctionData = [
+  { s: "The weather today is more hotter than yesterday.", correct: false, rule: 'Double comparative error: use "hotter" (not "more hotter").' },
+  { s: "Online shopping is more convenient than buying in shops.", correct: true, rule: 'Correct comparative with multi-syllable adjective.' },
+  { s: "The report was written by a team of scientists.", correct: true, rule: 'Correct passive voice (was + past participle).' },
+  { s: "She is the most cleverest student in the class.", correct: false, rule: 'Double superlative: use either "cleverest" or "the most clever".' },
+  { s: "The bridge has been building since 2020.", correct: false, rule: 'Passive progressive: should be "has been being built" or "has been under construction".' },
+  { s: "If we recycled more, the environment would improve.", correct: true, rule: 'Correct second conditional (if + past, would + infinitive).' },
+  { s: "If I will study harder, I will get better marks.", correct: false, rule: 'Conditional error: never use "will" in the if-clause. → "If I study harder…"' },
+  { s: "AI, which is rapidly developing, will change many jobs.", correct: true, rule: 'Correct non-defining relative clause.' },
+  { s: "The technology who was invented in the 1990s is still used today.", correct: false, rule: 'Use "which/that" (not "who") for things.' },
+  { s: "Despite of the warm weather, we decided to stay inside.", correct: false, rule: 'No "of" after "Despite": use "Despite the warm weather…"' },
+];
+let coins = 500;
+function initAuction() {
+  const c = document.getElementById('auction-container');
+  c.innerHTML = auctionData.map((a, i) => `
+    <div id="aucq-${i}" style="padding:14px; background:#F7FFFE; border:2px solid #CCCCCC; border-radius:8px; margin-bottom:10px">
+      <div style="font-weight:600; font-size:0.92rem; margin-bottom:10px">${i+1}. ${a.s}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
+        <label style="font-size:0.85rem">My verdict:</label>
+        <button class="opt" id="aucv-${i}-c" onclick="setAucVerdict(${i},'correct')">✓ Correct</button>
+        <button class="opt" id="aucv-${i}-w" onclick="setAucVerdict(${i},'wrong')">✗ Wrong</button>
+        <label style="font-size:0.85rem; margin-left:8px">Bid coins:</label>
+        <input type="number" id="aucbid-${i}" min="0" max="100" value="50" style="width:70px; padding:6px; border:1px solid #CCC; border-radius:6px">
+        <button class="btn btn-primary" onclick="submitAuction(${i})">Submit</button>
+      </div>
+      <div id="aucres-${i}" style="display:none; margin-top:8px; padding:8px 12px; border-radius:6px; font-size:0.85rem"></div>
+    </div>`).join('');
+}
+const aucVerdicts = {};
+function setAucVerdict(i, v) {
+  aucVerdicts[i] = v;
+  ['c','w'].forEach(x => document.getElementById(`aucv-${i}-${x}`).classList.remove('selected'));
+  document.getElementById(`aucv-${i}-${v[0]}`).classList.add('selected');
+}
+function submitAuction(i) {
+  const verdict = aucVerdicts[i];
+  const bid = parseInt(document.getElementById(`aucbid-${i}`).value) || 0;
+  const a = auctionData[i];
+  const isCorrect = (verdict === 'correct') === a.correct;
+  if (isCorrect) { coins += bid; addScore(1); } else { coins -= bid; }
+  document.getElementById('coin-display').textContent = coins;
+  const res = document.getElementById(`aucres-${i}`);
+  res.style.display = 'block';
+  res.style.background = isCorrect ? '#D4EDDA' : '#F8D7DA';
+  res.style.color = isCorrect ? '#155724' : '#721C24';
+  res.innerHTML = `${isCorrect ? '✅ Correct!' : '❌ Wrong!'} The sentence is <strong>${a.correct ? 'CORRECT ✓' : 'INCORRECT ✗'}</strong>. ${a.rule} ${isCorrect ? '+'+bid : '-'+bid} coins.`;
+  document.getElementById(`aucq-${i}`).style.borderColor = isCorrect ? '#28A745' : '#DC3545';
+}
+initAuction();
+
+// ── PERIOD 122: GRAMMAR MCQ ───────────────────────────────────────────────────
+const grammarMCQs = [
+  { q: '"The Amazon rainforest _______ by humans for thousands of years." (passive)', opts: ['has used', 'has been used', 'have been used', 'used'], ans: 1, feedback: 'Present perfect passive: has/have + been + past participle.' },
+  { q: '"If the government _______ more renewable energy, pollution would fall." (2nd conditional)', opts: ['invests', 'invested', 'will invest', 'had invested'], ans: 1, feedback: 'Second conditional: If + past simple → would + infinitive.' },
+  { q: '"This is _______ film I have ever seen." (superlative)', opts: ['more boring', 'the most boring', 'the more boring', 'most boring'], ans: 1, feedback: 'Superlatives need "the" + most + adjective.' },
+  { q: '"The scientist _______ discovered the cure won the Nobel Prize." (relative clause)', opts: ['who', 'which', 'what', 'whose'], ans: 0, feedback: '"who" is used for people in relative clauses.' },
+  { q: '"_______, many young people are concerned about climate change." (linking, addition)', opts: ['However', 'Despite', 'Furthermore', 'Although'], ans: 2, feedback: '"Furthermore" adds information.' },
+  { q: '"Water _______ all over the world for drinking." (passive, present simple)', opts: ['uses', 'is used', 'has used', 'using'], ans: 1, feedback: 'Present simple passive: is/are + past participle.' },
+  { q: '"She runs _______ than her brother." (comparative)', opts: ['more fast', 'faster', 'the fastest', 'most fast'], ans: 1, feedback: 'Short adjectives: add -er (faster, taller, etc.).' },
+  { q: '"_______ the cold weather, they went for a walk." (concession)', opts: ['However', 'Although', 'Despite', 'Furthermore'], ans: 2, feedback: '"Despite" = in spite of (followed by a noun/noun phrase, not a clause).' },
+  { q: '"The book _______ by Nguyen Van An is very popular." (relative clause, past passive)', opts: ['who wrote', 'which was written', 'that wrote', 'who was wrote'], ans: 1, feedback: '"which was written by" = passive relative clause for things.' },
+  { q: '"If I _______ you, I would study harder." (2nd conditional, giving advice)', opts: ['am', 'was', 'were', 'will be'], ans: 2, feedback: 'In 2nd conditional with "if I were you", we use "were" (not "was") for formality.' },
+];
+buildMCQ('grammar-mcq', grammarMCQs);
+function checkGrammarMCQ() {
+  const r = document.getElementById('grammar-result');
+  r.innerHTML = '<div class="big-score">✅ Check above!</div>';
+  r.classList.add('show');
+}
+
+// ── PERIOD 123: SPEAKING TOPICS ───────────────────────────────────────────────
+const speakingTopics = [
+  { topic: 'Describe how AI is changing everyday life. Give two examples.', unit: 'Unit 7 – AI' },
+  { topic: 'Explain why some animal species are becoming extinct. What can we do?', unit: 'Unit 8 – Animals' },
+  { topic: 'Talk about one major environmental problem and suggest a solution.', unit: 'Unit 9 – Environment' },
+  { topic: 'Discuss whether people in wealthy countries waste too much food.', unit: 'Unit 10 – Food' },
+  { topic: 'Explain the negative effects of fast fashion on the environment.', unit: 'Unit 11 – Fashion' },
+  { topic: 'Discuss whether technology is making our lives better or worse overall.', unit: 'Unit 12 – Technology' },
+  { topic: 'Compare two solutions to climate change. Which is more effective?', unit: 'Unit 9 & 12' },
+  { topic: 'Talk about a famous person who has influenced fashion. Why are they important?', unit: 'Unit 11 – Fashion' },
+];
+const debateTopics2 = [
+  { stmt: '"AI will replace teachers within 20 years."', unit: 'Unit 7 – AI' },
+  { stmt: '"Animals should not be kept in zoos."', unit: 'Unit 8 – Animals' },
+  { stmt: '"Fast fashion should be banned by law."', unit: 'Unit 11 – Fashion' },
+  { stmt: '"Technology alone can solve climate change."', unit: 'Unit 12 – Technology' },
+  { stmt: '"Everyone should be vegetarian to protect the planet."', unit: 'Unit 10 – Food' },
+];
+let speakInterval = null, speakTime = 60;
+function drawTopic() {
+  const t = speakingTopics[Math.floor(Math.random() * speakingTopics.length)];
+  document.getElementById('topic-unit').textContent = t.unit;
+  document.getElementById('topic-text').textContent = t.topic;
+  document.getElementById('drawn-topic').style.display = 'block';
+  document.getElementById('speak-timer').style.display = 'block';
+  document.getElementById('speak-controls').style.display = 'flex';
+  document.getElementById('speak-done').style.display = 'none';
+  speakTime = 60;
+  document.getElementById('speak-timer').textContent = '60';
+  clearInterval(speakInterval); speakInterval = null;
+}
+function startSpeakTimer() {
+  if (speakInterval) return;
+  speakInterval = setInterval(() => {
+    speakTime--;
+    document.getElementById('speak-timer').textContent = speakTime;
+    if (speakTime <= 0) {
+      clearInterval(speakInterval); speakInterval = null;
+      document.getElementById('speak-timer').textContent = '⏰';
+      document.getElementById('speak-done').style.display = 'block';
+    }
+  }, 1000);
+}
+function resetSpeakTimer() { clearInterval(speakInterval); speakInterval = null; speakTime = 60; document.getElementById('speak-timer').textContent = '60'; document.getElementById('speak-done').style.display = 'none'; }
+function drawDebateTopic() {
+  const t = debateTopics2[Math.floor(Math.random() * debateTopics2.length)];
+  document.getElementById('debate-unit').textContent = t.unit;
+  document.getElementById('debate-stmt').textContent = t.stmt;
+  document.getElementById('debate-topic').style.display = 'block';
+}
+function calcPECS() {
+  const vals = ['p','e','c','s'].map(l => parseInt(document.getElementById('pecs-'+l).value) || 0);
+  const total = vals.reduce((a,b) => a+b, 0);
+  const r = document.getElementById('pecs-result');
+  let msg = '';
+  if (total >= 14) msg = '🌟 Excellent! You are very well prepared for the EOY spoken tasks.';
+  else if (total >= 10) msg = '👍 Good! Focus on the areas you scored lowest for final improvement.';
+  else if (total >= 7) msg = '📚 Keep practising! Use the 60-second timer daily before your assessment.';
+  else msg = '💪 Don\'t worry — consistent practice with feedback will help you improve quickly.';
+  r.innerHTML = `<div style="font-size:1.2rem; font-weight:700; color:var(--navy)">PECS Total: ${total} / 16</div><p style="margin-top:6px">${msg}</p>`;
+  r.style.display = 'block';
+}
+
+// ── PERIOD 124: WRITING CHECKLIST ─────────────────────────────────────────────
+const checkItems = [
+  { label: 'Text type features', q: 'Correct structure: title, intro, body, conclusion, subheadings where needed?' },
+  { label: 'Tone & register', q: 'Appropriate tone? (formal for report / semi-formal for article) No slang in a formal piece!' },
+  { label: 'Vocabulary range', q: 'Used at least 5 unit vocabulary words correctly? Any repeated words replaced?' },
+  { label: 'Linking & cohesion', q: 'Linking words used? (however, therefore, as a result, in conclusion…)' },
+  { label: 'Grammar accuracy', q: 'Checked: comparatives / passive voice / conditionals / relative clauses / subject-verb agreement?' },
+];
+function initChecklist() {
+  const c = document.getElementById('writing-checklist');
+  c.innerHTML = checkItems.map((item, i) => `
+    <div class="checklist-item" id="chk-${i}" onclick="toggleCheck(${i})">
+      <div class="chk-box" id="chkbox-${i}"></div>
+      <div class="chk-label">
+        <strong>${i+1}. ${item.label}</strong>
+        ${item.q}
+      </div>
+    </div>`).join('');
+}
+const checked = {};
+function toggleCheck(i) {
+  checked[i] = !checked[i];
+  const el = document.getElementById('chk-' + i);
+  const box = document.getElementById('chkbox-' + i);
+  if (checked[i]) { el.classList.add('checked'); box.textContent = '✓'; }
+  else { el.classList.remove('checked'); box.textContent = ''; }
+  const count = Object.values(checked).filter(Boolean).length;
+  let msg = count === 5 ? '🎉 All 5 checked! Your writing is ready for submission.' :
+            count >= 3 ? `✅ ${count}/5 – Good, but double-check the remaining points.` :
+            `📝 ${count}/5 – Keep reviewing!`;
+  document.getElementById('checklist-score').innerHTML = `<strong>${msg}</strong>`;
+}
+function countWords() {
+  const text = document.getElementById('mock-response').value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  document.getElementById('word-count').textContent = `Word count: ${words} / 150 (${words < 130 ? '⚠️ too short' : words > 170 ? '⚠️ a little long' : '✅ good length'})`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initVocabMatch();
+initChecklist();
+</script>
+</body>
+</html>
